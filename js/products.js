@@ -51,7 +51,7 @@ const products = [
         name: "Wireless Earbuds Pro",
         description: "True wireless earbuds with exceptional sound quality and all-day battery life.",
         price: 149.99,
-        image: "https://images.unsplash.com/photo-1590658165737-15a047b8b5e0?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+        image: "Wireless Airbuds Pro.avif",
         category: "audio",
         brand: "apple",
         rating: 4.6,

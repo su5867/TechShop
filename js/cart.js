@@ -2,7 +2,10 @@
 let cart = JSON.parse(localStorage.getItem('cart')) || [];
 
 // Add to cart
-function addToCart(product) {
+function addToCart(productId) {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    
     const existingItem = cart.find(item => item.id === product.id);
     
     if (existingItem) {
@@ -86,39 +89,6 @@ function updateCart() {
     localStorage.setItem('cart', JSON.stringify(cart));
 }
 
-// Show notification
-function showNotification(message) {
-    const notification = document.createElement('div');
-    notification.className = 'notification animate-slide-up';
-    notification.textContent = message;
-    notification.style.cssText = `
-        position: fixed;
-        top: 100px;
-        right: 20px;
-        background: var(--primary-color);
-        color: white;
-        padding: 1rem 2rem;
-        border-radius: var(--border-radius);
-        box-shadow: var(--shadow-lg);
-        z-index: 3000;
-        transform: translateX(400px);
-        transition: transform 0.3s ease;
-    `;
-    
-    document.body.appendChild(notification);
-    
-    setTimeout(() => {
-        notification.style.transform = 'translateX(0)';
-    }, 100);
-    
-    setTimeout(() => {
-        notification.style.transform = 'translateX(400px)';
-        setTimeout(() => {
-            document.body.removeChild(notification);
-        }, 300);
-    }, 3000);
-}
-
 // Checkout functionality
 function initializeCheckout() {
     const checkoutBtn = document.querySelector('.checkout-btn');
@@ -174,7 +144,7 @@ function showCheckoutModal() {
         updateCart();
         document.body.removeChild(checkoutModal);
         document.getElementById('cart-sidebar').classList.remove('active');
-        document.querySelector('.overlay').classList.remove('active');
+        document.getElementById('overlay').classList.remove('active');
     });
     
     // Close on overlay click

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TechShop - Premium Electronics</title>
+    <title>TechShop - Premium Electronics Store</title>
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/components.css">
     <link rel="stylesheet" href="styles/responsive.css">
@@ -20,11 +20,16 @@
             <div class="nav-menu" id="nav-menu">
                 <a href="#home" class="nav-link">Home</a>
                 <a href="#products" class="nav-link">Products</a>
+                <a href="#deals" class="nav-link">Hot Deals</a>
                 <a href="#about" class="nav-link">About</a>
                 <a href="#contact" class="nav-link">Contact</a>
                 <div class="nav-actions">
                     <button class="icon-btn" id="search-btn">
                         <i class="fas fa-search"></i>
+                    </button>
+                    <button class="icon-btn" id="wishlist-btn">
+                        <i class="fas fa-heart"></i>
+                        <span class="wishlist-count">0</span>
                     </button>
                     <button class="icon-btn" id="cart-btn">
                         <i class="fas fa-shopping-cart"></i>
@@ -47,10 +52,11 @@
     <!-- Search Overlay -->
     <div class="search-overlay" id="search-overlay">
         <div class="search-container">
-            <input type="text" id="search-input" placeholder="Search products...">
+            <input type="text" id="search-input" placeholder="Search products, brands, categories...">
             <button class="close-search" id="close-search">
                 <i class="fas fa-times"></i>
             </button>
+            <div class="search-suggestions" id="search-suggestions"></div>
         </div>
     </div>
 
@@ -70,6 +76,19 @@
                 Total: $<span id="cart-total">0.00</span>
             </div>
             <button class="checkout-btn">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- Wishlist Sidebar -->
+    <div class="wishlist-sidebar" id="wishlist-sidebar">
+        <div class="wishlist-header">
+            <h3>Your Wishlist</h3>
+            <button class="close-wishlist" id="close-wishlist">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="wishlist-items" id="wishlist-items">
+            <!-- Wishlist items will be populated by JavaScript -->
         </div>
     </div>
 
@@ -113,24 +132,45 @@
         </div>
     </div>
 
+    <!-- Quick View Modal -->
+    <div class="quick-view-modal" id="quick-view-modal">
+        <!-- Content populated by JavaScript -->
+    </div>
+
     <!-- Main Content -->
     <main>
         <!-- Hero Section -->
         <section id="home" class="hero">
-            <div class="hero-content">
-                <h1 class="hero-title animate-fade-in">Premium Electronics</h1>
-                <p class="hero-subtitle animate-fade-in-delay">Discover the latest in technology with our curated collection of high-quality electronics</p>
-                <button class="cta-button animate-bounce" id="shop-now">Shop Now</button>
-            </div>
-            <div class="hero-image">
-                <div class="floating-card card-1 animate-float">
-                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" alt="Headphones" loading="lazy">
+            <div class="container">
+                <div class="hero-content">
+                    <h1 class="hero-title animate-fade-in">Premium Electronics</h1>
+                    <p class="hero-subtitle animate-fade-in-delay">Discover the latest in technology with our curated collection of high-quality electronics</p>
+                    <button class="cta-button animate-bounce" id="shop-now">Shop Now</button>
+                    <div class="hero-stats animate-fade-in-delay-2">
+                        <div class="stat">
+                            <span class="stat-number" data-count="10000">0</span>
+                            <span class="stat-label">Happy Customers</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" data-count="500">0</span>
+                            <span class="stat-label">Products</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" data-count="50">0</span>
+                            <span class="stat-label">Brands</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="floating-card card-2 animate-float-delay">
-                    <img src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" alt="Camera" loading="lazy">
-                </div>
-                <div class="floating-card card-3 animate-float-delay-2">
-                    <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" alt="Smartwatch" loading="lazy">
+                <div class="hero-image">
+                    <div class="floating-card card-1 animate-float">
+                        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" alt="Headphones" loading="lazy">
+                    </div>
+                    <div class="floating-card card-2 animate-float-delay">
+                        <img src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" alt="Camera" loading="lazy">
+                    </div>
+                    <div class="floating-card card-3 animate-float-delay-2">
+                        <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" alt="Smartwatch" loading="lazy">
+                    </div>
                 </div>
             </div>
         </section>
@@ -139,14 +179,92 @@
         <section id="products" class="featured-products">
             <div class="container">
                 <h2 class="section-title animate-slide-up">Featured Products</h2>
-                <div class="products-filter">
-                    <button class="filter-btn active" data-filter="all">All</button>
-                    <button class="filter-btn" data-filter="audio">Audio</button>
-                    <button class="filter-btn" data-filter="camera">Cameras</button>
-                    <button class="filter-btn" data-filter="wearable">Wearables</button>
+                
+                <!-- Advanced Filtering -->
+                <div class="advanced-filters">
+                    <div class="filter-group">
+                        <label>Category:</label>
+                        <select id="category-filter">
+                            <option value="all">All Categories</option>
+                            <option value="audio">Audio</option>
+                            <option value="camera">Cameras</option>
+                            <option value="wearable">Wearables</option>
+                            <option value="smartphone">Smartphones</option>
+                            <option value="laptop">Laptops</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Price Range:</label>
+                        <div class="price-range">
+                            <input type="range" id="price-min" min="0" max="2000" value="0">
+                            <input type="range" id="price-max" min="0" max="2000" value="2000">
+                            <div class="price-values">
+                                <span>$<span id="min-price">0</span></span>
+                                <span>$<span id="max-price">2000</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Brand:</label>
+                        <select id="brand-filter">
+                            <option value="all">All Brands</option>
+                            <option value="sony">Sony</option>
+                            <option value="apple">Apple</option>
+                            <option value="samsung">Samsung</option>
+                            <option value="canon">Canon</option>
+                            <option value="bose">Bose</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Sort By:</label>
+                        <select id="sort-filter">
+                            <option value="featured">Featured</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="rating">Highest Rated</option>
+                            <option value="newest">Newest</option>
+                        </select>
+                    </div>
                 </div>
+
                 <div class="products-grid" id="products-grid">
                     <!-- Products will be populated by JavaScript -->
+                </div>
+                
+                <!-- Load More Button -->
+                <div class="load-more-container">
+                    <button class="cta-button" id="load-more">Load More Products</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hot Deals Section -->
+        <section id="deals" class="hot-deals">
+            <div class="container">
+                <h2 class="section-title animate-slide-up">Hot Deals 🔥</h2>
+                <div class="deals-countdown">
+                    <h3>Flash Sale Ends In:</h3>
+                    <div class="countdown-timer" id="countdown-timer">
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="days">00</span>
+                            <span class="countdown-label">Days</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="hours">00</span>
+                            <span class="countdown-label">Hours</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="minutes">00</span>
+                            <span class="countdown-label">Minutes</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="seconds">00</span>
+                            <span class="countdown-label">Seconds</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="deals-grid" id="deals-grid">
+                    <!-- Hot deals will be populated by JavaScript -->
                 </div>
             </div>
         </section>
@@ -179,6 +297,20 @@
                     <div class="about-image animate-slide-left">
                         <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="About Us" loading="lazy">
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Newsletter Section -->
+        <section class="newsletter">
+            <div class="container">
+                <div class="newsletter-content">
+                    <h2>Stay Updated</h2>
+                    <p>Subscribe to our newsletter for the latest deals and product updates</p>
+                    <form class="newsletter-form" id="newsletter-form">
+                        <input type="email" placeholder="Enter your email" required>
+                        <button type="submit">Subscribe</button>
+                    </form>
                 </div>
             </div>
         </section>
@@ -279,6 +411,7 @@
                     <ul>
                         <li><a href="#home">Home</a></li>
                         <li><a href="#products">Products</a></li>
+                        <li><a href="#deals">Hot Deals</a></li>
                         <li><a href="#about">About</a></li>
                         <li><a href="#contact">Contact</a></li>
                     </ul>
@@ -290,6 +423,15 @@
                         <li><a href="#">Cameras</a></li>
                         <li><a href="#">Smartwatches</a></li>
                         <li><a href="#">Accessories</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Customer Service</h4>
+                    <ul>
+                        <li><a href="#">Track Order</a></li>
+                        <li><a href="#">Shipping Info</a></li>
+                        <li><a href="#">Returns</a></li>
+                        <li><a href="#">Size Guide</a></li>
                     </ul>
                 </div>
                 <div class="footer-section">
@@ -310,9 +452,18 @@
         <div class="spinner"></div>
     </div>
 
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="back-to-top">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- Overlay for modals -->
+    <div class="overlay" id="overlay"></div>
+
     <!-- Scripts -->
     <script src="js/products.js"></script>
     <script src="js/cart.js"></script>
+    <script src="js/wishlist.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/main.js"></script>
 </body>

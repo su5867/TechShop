@@ -45,9 +45,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const cartBtn = document.getElementById('cart-btn');
     const closeCart = document.getElementById('close-cart');
     const cartSidebar = document.getElementById('cart-sidebar');
-    const overlay = document.createElement('div');
-    overlay.className = 'overlay';
-    document.body.appendChild(overlay);
+    const overlay = document.getElementById('overlay');
     
     cartBtn.addEventListener('click', () => {
         cartSidebar.classList.add('active');
@@ -61,6 +59,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     overlay.addEventListener('click', () => {
         cartSidebar.classList.remove('active');
+        document.getElementById('wishlist-sidebar').classList.remove('active');
         overlay.classList.remove('active');
     });
     
@@ -118,6 +117,22 @@ document.addEventListener('DOMContentLoaded', function() {
                 navbar.style.background = 'rgba(45, 55, 72, 0.95)';
             }
         }
+        
+        // Back to top button
+        const backToTop = document.getElementById('back-to-top');
+        if (window.scrollY > 500) {
+            backToTop.classList.add('visible');
+        } else {
+            backToTop.classList.remove('visible');
+        }
+    });
+    
+    // Back to top functionality
+    document.getElementById('back-to-top').addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
     });
     
     // Shop now button scroll
@@ -155,40 +170,32 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Image loading with spinner
-    const images = document.querySelectorAll('img');
-    const loadingSpinner = document.getElementById('loading-spinner');
-    let imagesLoaded = 0;
-    const totalImages = images.length;
-    
-    // Function to check if all images are loaded
-    function imageLoaded() {
-        imagesLoaded++;
-        if (imagesLoaded === totalImages) {
-            // All images loaded, hide spinner
-            setTimeout(() => {
-                loadingSpinner.classList.add('hidden');
-                // Add loaded class to body for fade-in effect
-                document.body.classList.add('loaded');
-            }, 500);
-        }
+    // Newsletter form submission
+    const newsletterForm = document.getElementById('newsletter-form');
+    if (newsletterForm) {
+        newsletterForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = newsletterForm.querySelector('input[type="email"]').value;
+            
+            if (!email) {
+                showNotification('Please enter your email address');
+                return;
+            }
+            
+            // Simulate subscription
+            showNotification('Thank you for subscribing to our newsletter!');
+            newsletterForm.reset();
+        });
     }
     
-    // Set up loading for each image
-    images.forEach(img => {
-        if (img.complete) {
-            imageLoaded();
-        } else {
-            img.addEventListener('load', imageLoaded);
-            img.addEventListener('error', imageLoaded); // Also count errors as loaded
-        }
-    });
-    
-    // If there are no images, hide spinner immediately
-    if (totalImages === 0) {
+    // Image loading with spinner - simplified to prevent hanging
+    const loadingSpinner = document.getElementById('loading-spinner');
+
+    // Hide spinner after a reasonable timeout or when DOM is ready
+    setTimeout(() => {
         loadingSpinner.classList.add('hidden');
         document.body.classList.add('loaded');
-    }
+    }, 2000); // 2 second timeout instead of waiting for all images
     
     // Intersection Observer for animations
     const observerOptions = {
@@ -211,75 +218,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// Add some CSS for loading state
-const style = document.createElement('style');
-style.textContent = `
-    body:not(.loaded) {
-        opacity: 0;
-        transition: opacity 0.3s ease;
-    }
-    
-    body.loaded {
-        opacity: 1;
-    }
-    
-    .notification {
-        position: fixed;
-        top: 100px;
-        right: 20px;
-        background: var(--primary-color);
-        color: white;
-        padding: 1rem 2rem;
-        border-radius: var(--border-radius);
-        box-shadow: var(--shadow-lg);
-        z-index: 3000;
-        transform: translateX(400px);
-        transition: transform 0.3s ease;
-    }
-    
-    .product-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.7);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 1rem;
-        opacity: 0;
-        transition: opacity 0.3s ease;
-    }
-    
-    .image-container:hover .product-overlay {
-        opacity: 1;
-    }
-    
-    .quick-view-btn {
-        background: rgba(255, 255, 255, 0.9);
-        color: var(--text-dark);
-        border: none;
-        padding: 10px 20px;
-        border-radius: 25px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: var(--transition);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    
-    .quick-view-btn:hover {
-        background: white;
-        transform: translateY(-3px);
-        color: var(--primary-color);
-    }
-`;
-document.head.appendChild(style);
-
-// Show notification (reuse from cart.js)
+// Show notification
 function showNotification(message) {
     const notification = document.createElement('div');
     notification.className = 'notification animate-slide-up';
@@ -311,3 +250,17 @@ function showNotification(message) {
         }, 300);
     }, 3000);
 }
+
+// Add some CSS for loading state
+const style = document.createElement('style');
+style.textContent = `
+    body:not(.loaded) {
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    body.loaded {
+        opacity: 1;
+    }
+`;
+document.head.appendChild(style);

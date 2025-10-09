@@ -1,4 +1,4 @@
-// Products Data
+// Advanced Products Data with more details
 const products = [
     {
         id: 1,
@@ -8,7 +8,12 @@ const products = [
         originalPrice: 159.99,
         image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
         category: "audio",
+        brand: "sony",
         badge: "Sale",
+        rating: 4.5,
+        reviewCount: 128,
+        features: ["Noise Cancelling", "30hr Battery", "Wireless", "Bluetooth 5.0"],
+        inStock: true,
         link: "https://example.com/product1"
     },
     {
@@ -18,6 +23,11 @@ const products = [
         price: 899.99,
         image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
         category: "camera",
+        brand: "canon",
+        rating: 4.8,
+        reviewCount: 89,
+        features: ["24MP Sensor", "4K Video", "Wi-Fi", "Touch Screen"],
+        inStock: true,
         link: "https://example.com/product2"
     },
     {
@@ -28,7 +38,12 @@ const products = [
         originalPrice: 249.99,
         image: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
         category: "wearable",
+        brand: "apple",
         badge: "New",
+        rating: 4.3,
+        reviewCount: 204,
+        features: ["Heart Rate Monitor", "GPS", "Water Resistant", "Sleep Tracking"],
+        inStock: true,
         link: "https://example.com/product3"
     },
     {
@@ -38,6 +53,11 @@ const products = [
         price: 149.99,
         image: "https://images.unsplash.com/photo-1590658165737-15a047b8b5e0?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
         category: "audio",
+        brand: "apple",
+        rating: 4.6,
+        reviewCount: 156,
+        features: ["True Wireless", "Noise Cancelling", "24hr Battery", "Wireless Charging"],
+        inStock: true,
         link: "https://example.com/product4"
     },
     {
@@ -48,7 +68,12 @@ const products = [
         originalPrice: 349.99,
         image: "https://images.unsplash.com/photo-1506953823976-52e1fdc0149a?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
         category: "camera",
+        brand: "sony",
         badge: "Sale",
+        rating: 4.4,
+        reviewCount: 92,
+        features: ["4K Video", "Waterproof", "Image Stabilization", "Wi-Fi"],
+        inStock: true,
         link: "https://example.com/product5"
     },
     {
@@ -58,28 +83,90 @@ const products = [
         price: 79.99,
         image: "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
         category: "wearable",
+        brand: "samsung",
+        rating: 4.2,
+        reviewCount: 178,
+        features: ["Activity Tracking", "Heart Rate", "Sleep Monitor", "Smart Notifications"],
+        inStock: true,
         link: "https://example.com/product6"
+    },
+    {
+        id: 7,
+        name: "Gaming Laptop Pro",
+        description: "High-performance gaming laptop with latest graphics and fast processor for ultimate gaming experience.",
+        price: 1299.99,
+        image: "https://images.unsplash.com/photo-1603302576837-37561b2e2302?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+        category: "laptop",
+        brand: "asus",
+        badge: "New",
+        rating: 4.7,
+        reviewCount: 67,
+        features: ["RTX 3060", "16GB RAM", "1TB SSD", "144Hz Display"],
+        inStock: true,
+        link: "https://example.com/product7"
+    },
+    {
+        id: 8,
+        name: "Smartphone Pro Max",
+        description: "Latest smartphone with advanced camera system, powerful processor, and all-day battery life.",
+        price: 999.99,
+        image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+        category: "smartphone",
+        brand: "apple",
+        rating: 4.9,
+        reviewCount: 312,
+        features: ["Triple Camera", "5G", "A15 Chip", "Face ID"],
+        inStock: true,
+        link: "https://example.com/product8"
     }
 ];
 
-// Display Products
-function displayProducts(filter = 'all') {
+// Hot deals products (products with discounts)
+const hotDeals = products.filter(product => product.originalPrice);
+
+let currentPage = 1;
+const productsPerPage = 8;
+
+// Display Products with pagination
+function displayProducts(filter = 'all', sort = 'featured', brand = 'all', minPrice = 0, maxPrice = 2000) {
     const productsGrid = document.getElementById('products-grid');
-    const filteredProducts = filter === 'all' 
+    let filteredProducts = filter === 'all' 
         ? products 
         : products.filter(product => product.category === filter);
     
-    productsGrid.innerHTML = filteredProducts.map(product => `
+    // Apply brand filter
+    if (brand !== 'all') {
+        filteredProducts = filteredProducts.filter(product => product.brand === brand);
+    }
+    
+    // Apply price filter
+    filteredProducts = filteredProducts.filter(product => 
+        product.price >= minPrice && product.price <= maxPrice
+    );
+    
+    // Apply sorting
+    filteredProducts = sortProducts(filteredProducts, sort);
+    
+    // Calculate pagination
+    const startIndex = (currentPage - 1) * productsPerPage;
+    const endIndex = startIndex + productsPerPage;
+    const paginatedProducts = filteredProducts.slice(0, endIndex);
+    
+    productsGrid.innerHTML = paginatedProducts.map(product => `
         <div class="product-card animate-zoom-in" data-category="${product.category}">
             ${product.badge ? `<div class="badge">${product.badge}</div>` : ''}
+            <button class="wishlist-btn ${isInWishlist(product.id) ? 'active' : ''}" 
+                    onclick="toggleWishlist(${product.id})">
+                <i class="fas fa-heart"></i>
+            </button>
             <div class="image-container">
                 <img src="${product.image}" alt="${product.name}" class="product-image" loading="lazy">
                 <div class="product-overlay">
-                    <a href="${product.link}" target="_blank" class="overlay-button buy-now-btn" data-product='${JSON.stringify(product).replace(/'/g, "&#39;")}'>
+                    <a href="${product.link}" target="_blank" class="overlay-button buy-now-btn">
                         <i class="fas fa-shopping-cart"></i>
                         Buy Now
                     </a>
-                    <button class="overlay-button quick-view-btn" data-product='${JSON.stringify(product).replace(/'/g, "&#39;")}'>
+                    <button class="overlay-button quick-view-btn" onclick="showQuickView(${product.id})">
                         <i class="fas fa-eye"></i>
                         Quick View
                     </button>
@@ -87,91 +174,162 @@ function displayProducts(filter = 'all') {
             </div>
             <div class="product-info">
                 <h3 class="product-title">${product.name}</h3>
+                <div class="product-rating">
+                    <div class="stars">
+                        ${generateStars(product.rating)}
+                    </div>
+                    <span class="rating-count">(${product.reviewCount})</span>
+                </div>
                 <p class="product-description">${product.description}</p>
                 <div class="product-price">
                     $${product.price}
                     ${product.originalPrice ? `<span class="discount">$${product.originalPrice}</span>` : ''}
                 </div>
-                <button class="cta-button add-to-cart animate-pulse" data-product='${JSON.stringify(product).replace(/'/g, "&#39;")}'>
+                <button class="cta-button add-to-cart animate-pulse" onclick="addToCart(${product.id})">
                     Add to Cart
                 </button>
             </div>
         </div>
     `).join('');
     
-    // Add event listeners to add-to-cart buttons
-    document.querySelectorAll('.add-to-cart').forEach(button => {
-        button.addEventListener('click', (e) => {
-            e.preventDefault();
-            const product = JSON.parse(e.target.dataset.product);
-            addToCart(product);
-        });
-    });
-    
-    // Add event listeners to buy-now buttons
-    document.querySelectorAll('.buy-now-btn').forEach(button => {
-        button.addEventListener('click', (e) => {
-            e.preventDefault();
-            const product = JSON.parse(e.target.dataset.product);
-            addToCart(product);
-            showNotification(`Added ${product.name} to cart!`);
-            // Optionally open cart sidebar
-            document.getElementById('cart-sidebar').classList.add('active');
-            document.querySelector('.overlay').classList.add('active');
-        });
-    });
-    
-    // Add event listeners to quick-view buttons
-    document.querySelectorAll('.quick-view-btn').forEach(button => {
-        button.addEventListener('click', (e) => {
-            e.preventDefault();
-            const product = JSON.parse(e.target.dataset.product);
-            showQuickView(product);
-        });
-    });
+    // Update load more button visibility
+    const loadMoreBtn = document.getElementById('load-more');
+    if (endIndex >= filteredProducts.length) {
+        loadMoreBtn.style.display = 'none';
+    } else {
+        loadMoreBtn.style.display = 'block';
+    }
 }
 
-// Filter Products
-function initializeFilters() {
-    const filterButtons = document.querySelectorAll('.filter-btn');
+// Generate star rating HTML
+function generateStars(rating) {
+    const fullStars = Math.floor(rating);
+    const halfStar = rating % 1 >= 0.5;
+    const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
     
-    filterButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            // Remove active class from all buttons
-            filterButtons.forEach(btn => btn.classList.remove('active'));
-            // Add active class to clicked button
-            button.classList.add('active');
-            // Filter products
-            const filter = button.dataset.filter;
-            displayProducts(filter);
-        });
-    });
+    let stars = '';
+    
+    // Full stars
+    for (let i = 0; i < fullStars; i++) {
+        stars += '<i class="fas fa-star"></i>';
+    }
+    
+    // Half star
+    if (halfStar) {
+        stars += '<i class="fas fa-star-half-alt"></i>';
+    }
+    
+    // Empty stars
+    for (let i = 0; i < emptyStars; i++) {
+        stars += '<i class="far fa-star"></i>';
+    }
+    
+    return stars;
+}
+
+// Sort products based on criteria
+function sortProducts(products, sortBy) {
+    switch(sortBy) {
+        case 'price-low':
+            return [...products].sort((a, b) => a.price - b.price);
+        case 'price-high':
+            return [...products].sort((a, b) => b.price - a.price);
+        case 'rating':
+            return [...products].sort((a, b) => b.rating - a.rating);
+        case 'newest':
+            return [...products].reverse();
+        default:
+            return products;
+    }
+}
+
+// Display Hot Deals
+function displayHotDeals() {
+    const dealsGrid = document.getElementById('deals-grid');
+    
+    dealsGrid.innerHTML = hotDeals.map(product => `
+        <div class="product-card animate-zoom-in">
+            ${product.badge ? `<div class="badge">${product.badge}</div>` : ''}
+            <button class="wishlist-btn ${isInWishlist(product.id) ? 'active' : ''}" 
+                    onclick="toggleWishlist(${product.id})">
+                <i class="fas fa-heart"></i>
+            </button>
+            <div class="image-container">
+                <img src="${product.image}" alt="${product.name}" class="product-image" loading="lazy">
+                <div class="product-overlay">
+                    <a href="${product.link}" target="_blank" class="overlay-button buy-now-btn">
+                        <i class="fas fa-shopping-cart"></i>
+                        Buy Now
+                    </a>
+                    <button class="overlay-button quick-view-btn" onclick="showQuickView(${product.id})">
+                        <i class="fas fa-eye"></i>
+                        Quick View
+                    </button>
+                </div>
+            </div>
+            <div class="product-info">
+                <h3 class="product-title">${product.name}</h3>
+                <div class="product-rating">
+                    <div class="stars">
+                        ${generateStars(product.rating)}
+                    </div>
+                    <span class="rating-count">(${product.reviewCount})</span>
+                </div>
+                <p class="product-description">${product.description}</p>
+                <div class="product-price">
+                    $${product.price}
+                    <span class="discount">$${product.originalPrice}</span>
+                </div>
+                <button class="cta-button add-to-cart animate-pulse" onclick="addToCart(${product.id})">
+                    Add to Cart
+                </button>
+            </div>
+        </div>
+    `).join('');
 }
 
 // Show Quick View Modal
-function showQuickView(product) {
-    // Create quick view modal
-    const quickViewModal = document.createElement('div');
-    quickViewModal.className = 'quick-view-modal';
+function showQuickView(productId) {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    
+    const quickViewModal = document.getElementById('quick-view-modal');
     quickViewModal.innerHTML = `
         <div class="quick-view-container animate-zoom-in">
-            <button class="close-quick-view"><i class="fas fa-times"></i></button>
+            <button class="close-quick-view" onclick="closeQuickView()">
+                <i class="fas fa-times"></i>
+            </button>
             <div class="quick-view-content">
                 <div class="quick-view-image">
                     <img src="${product.image}" alt="${product.name}">
                 </div>
                 <div class="quick-view-details">
                     <h2>${product.name}</h2>
+                    <div class="product-rating">
+                        <div class="stars">
+                            ${generateStars(product.rating)}
+                        </div>
+                        <span class="rating-count">(${product.reviewCount} reviews)</span>
+                    </div>
                     <p class="product-description">${product.description}</p>
+                    
+                    <div class="product-features">
+                        <h4>Key Features:</h4>
+                        <ul>
+                            ${product.features.map(feature => `<li>${feature}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
                     <div class="product-price">
                         $${product.price}
                         ${product.originalPrice ? `<span class="discount">$${product.originalPrice}</span>` : ''}
                     </div>
+                    
                     <div class="quick-view-actions">
-                        <button class="cta-button add-to-cart-quick" data-product='${JSON.stringify(product).replace(/'/g, "&#39;")}'>
+                        <button class="cta-button" onclick="addToCart(${product.id}); closeQuickView();">
                             Add to Cart
                         </button>
-                        <a href="${product.link}" target="_blank" class="cta-button buy-now-quick">
+                        <a href="${product.link}" target="_blank" class="cta-button" style="background: var(--success-color);">
                             Buy Now
                         </a>
                     </div>
@@ -180,101 +338,194 @@ function showQuickView(product) {
         </div>
     `;
     
-    document.body.appendChild(quickViewModal);
-    
-    // Add event listeners
-    quickViewModal.querySelector('.close-quick-view').addEventListener('click', () => {
-        document.body.removeChild(quickViewModal);
+    quickViewModal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+// Close Quick View Modal
+function closeQuickView() {
+    const quickViewModal = document.getElementById('quick-view-modal');
+    quickViewModal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+// Initialize filters and event listeners
+function initializeFilters() {
+    // Category filter
+    document.getElementById('category-filter').addEventListener('change', (e) => {
+        currentPage = 1;
+        applyFilters();
     });
     
-    quickViewModal.querySelector('.add-to-cart-quick').addEventListener('click', () => {
-        addToCart(product);
-        showNotification(`Added ${product.name} to cart!`);
-        document.body.removeChild(quickViewModal);
+    // Brand filter
+    document.getElementById('brand-filter').addEventListener('change', (e) => {
+        currentPage = 1;
+        applyFilters();
     });
     
-    // Close on overlay click
-    quickViewModal.addEventListener('click', (e) => {
-        if (e.target === quickViewModal) {
-            document.body.removeChild(quickViewModal);
+    // Sort filter
+    document.getElementById('sort-filter').addEventListener('change', (e) => {
+        currentPage = 1;
+        applyFilters();
+    });
+    
+    // Price range filters
+    const priceMin = document.getElementById('price-min');
+    const priceMax = document.getElementById('price-max');
+    const minPriceDisplay = document.getElementById('min-price');
+    const maxPriceDisplay = document.getElementById('max-price');
+    
+    [priceMin, priceMax].forEach(slider => {
+        slider.addEventListener('input', () => {
+            minPriceDisplay.textContent = priceMin.value;
+            maxPriceDisplay.textContent = priceMax.value;
+            currentPage = 1;
+            applyFilters();
+        });
+    });
+    
+    // Load more button
+    document.getElementById('load-more').addEventListener('click', () => {
+        currentPage++;
+        applyFilters();
+    });
+}
+
+// Apply all filters
+function applyFilters() {
+    const category = document.getElementById('category-filter').value;
+    const brand = document.getElementById('brand-filter').value;
+    const sort = document.getElementById('sort-filter').value;
+    const minPrice = parseInt(document.getElementById('price-min').value);
+    const maxPrice = parseInt(document.getElementById('price-max').value);
+    
+    displayProducts(category, sort, brand, minPrice, maxPrice);
+}
+
+// Search functionality
+function initializeSearch() {
+    const searchInput = document.getElementById('search-input');
+    const searchSuggestions = document.getElementById('search-suggestions');
+    
+    searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        
+        if (query.length < 2) {
+            searchSuggestions.style.display = 'none';
+            return;
+        }
+        
+        const suggestions = products.filter(product =>
+            product.name.toLowerCase().includes(query) ||
+            product.category.toLowerCase().includes(query) ||
+            product.brand.toLowerCase().includes(query)
+        ).slice(0, 5);
+        
+        if (suggestions.length > 0) {
+            searchSuggestions.innerHTML = suggestions.map(product => `
+                <div class="search-suggestion" onclick="selectSearchSuggestion('${product.name}')">
+                    <div class="suggestion-image">
+                        <img src="${product.image}" alt="${product.name}" width="40" height="40">
+                    </div>
+                    <div class="suggestion-details">
+                        <div class="suggestion-name">${product.name}</div>
+                        <div class="suggestion-price">$${product.price}</div>
+                    </div>
+                </div>
+            `).join('');
+            searchSuggestions.style.display = 'block';
+        } else {
+            searchSuggestions.style.display = 'none';
         }
     });
     
-    // Add styles for quick view modal
-    const style = document.createElement('style');
-    style.textContent = `
-        .quick-view-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 2000;
+    // Close suggestions when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!searchInput.contains(e.target) && !searchSuggestions.contains(e.target)) {
+            searchSuggestions.style.display = 'none';
         }
+    });
+}
+
+function selectSearchSuggestion(productName) {
+    document.getElementById('search-input').value = productName;
+    document.getElementById('search-suggestions').style.display = 'none';
+    
+    // Here you would typically filter products based on the search
+    // For now, we'll just show a notification
+    showNotification(`Searching for: ${productName}`);
+}
+
+// Countdown timer for hot deals
+function initializeCountdown() {
+    const countdownDate = new Date();
+    countdownDate.setDate(countdownDate.getDate() + 3); // 3 days from now
+    
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const distance = countdownDate - now;
         
-        .quick-view-container {
-            background: var(--bg-white);
-            border-radius: var(--border-radius);
-            width: 90%;
-            max-width: 800px;
-            max-height: 90vh;
-            overflow-y: auto;
-            position: relative;
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        
+        document.getElementById('days').textContent = days.toString().padStart(2, '0');
+        document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+        document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+        document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+        
+        if (distance < 0) {
+            clearInterval(countdownInterval);
+            document.getElementById('countdown-timer').innerHTML = '<div class="countdown-ended">Sale Ended!</div>';
         }
+    }
+    
+    updateCountdown();
+    const countdownInterval = setInterval(updateCountdown, 1000);
+}
+
+// Animate statistics counter
+function animateStats() {
+    const statNumbers = document.querySelectorAll('.stat-number');
+    
+    statNumbers.forEach(stat => {
+        const target = parseInt(stat.getAttribute('data-count'));
+        const duration = 2000;
+        const step = target / (duration / 16);
+        let current = 0;
         
-        .close-quick-view {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            background: none;
-            border: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: var(--text-light);
-            z-index: 1;
-        }
-        
-        .quick-view-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
-            padding: 2rem;
-        }
-        
-        .quick-view-image img {
-            width: 100%;
-            border-radius: var(--border-radius);
-        }
-        
-        .quick-view-details h2 {
-            margin-bottom: 1rem;
-        }
-        
-        .quick-view-actions {
-            display: flex;
-            gap: 1rem;
-            margin-top: 2rem;
-        }
-        
-        .quick-view-actions .cta-button {
-            flex: 1;
-        }
-        
-        @media (max-width: 768px) {
-            .quick-view-content {
-                grid-template-columns: 1fr;
+        const timer = setInterval(() => {
+            current += step;
+            if (current >= target) {
+                current = target;
+                clearInterval(timer);
             }
-        }
-    `;
-    document.head.appendChild(style);
+            stat.textContent = Math.floor(current).toLocaleString();
+        }, 16);
+    });
 }
 
 // Initialize products when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     displayProducts();
+    displayHotDeals();
     initializeFilters();
+    initializeSearch();
+    initializeCountdown();
+    
+    // Animate stats when they come into view
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateStats();
+                observer.unobserve(entry.target);
+            }
+        });
+    });
+    
+    const heroStats = document.querySelector('.hero-stats');
+    if (heroStats) {
+        observer.observe(heroStats);
+    }
 });

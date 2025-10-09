@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 // Store user session (in a real app, this would be a token)
                 localStorage.setItem('user', JSON.stringify({
-                    name: 'Demo User',
+                    name: data.name || 'Demo User',
                     email: data.email
                 }));
             } else {
@@ -130,36 +130,3 @@ document.addEventListener('DOMContentLoaded', function() {
         loginBtn.textContent = userData.name.split(' ')[0]; // Show first name
     }
 });
-
-// Show notification (reuse from cart.js)
-function showNotification(message) {
-    const notification = document.createElement('div');
-    notification.className = 'notification animate-slide-up';
-    notification.textContent = message;
-    notification.style.cssText = `
-        position: fixed;
-        top: 100px;
-        right: 20px;
-        background: var(--primary-color);
-        color: white;
-        padding: 1rem 2rem;
-        border-radius: var(--border-radius);
-        box-shadow: var(--shadow-lg);
-        z-index: 3000;
-        transform: translateX(400px);
-        transition: transform 0.3s ease;
-    `;
-    
-    document.body.appendChild(notification);
-    
-    setTimeout(() => {
-        notification.style.transform = 'translateX(0)';
-    }, 100);
-    
-    setTimeout(() => {
-        notification.style.transform = 'translateX(400px)';
-        setTimeout(() => {
-            document.body.removeChild(notification);
-        }, 300);
-    }, 3000);
-}

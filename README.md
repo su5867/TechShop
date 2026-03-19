@@ -48,6 +48,8 @@ No additional setup or backend server is required as this is a static website.
 - Fill out the contact form to simulate sending a message.
 - Check the Hot Deals section for special offers with countdown timer.
 
+##Live Deployment: https://tech-shop-mocha.vercel.app/
+
 ## Project Structure
 
 ```
@@ -80,5 +82,6 @@ This project is open source and available under the [MIT License](LICENSE).
 - Icons provided by [Font Awesome](https://fontawesome.com/)
 
 ---
+
 
 Thank you for visiting TechShop! Feel free to customize and extend this project for your own use.
